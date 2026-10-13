@@ -15,6 +15,7 @@ SRC_URI:append:grinn-genio-510-700-som = " \
     file://0001-arch-mediatek-adjust-memory-size-at-runtime.patch \
     file://0002-board-mt8390-8370-evk-enable-fixup-fdt-memory-at-run.patch \
     file://0003-phy-increase-default-phy-autoneg-timeout.patch \
+    file://0004-board-mt8390-8370-evk-use-the-Grinn-capsule-image-GUIDs.patch \
     file://dynamic-ram.cfg \
     file://random_ethaddr.cfg \
 "
@@ -26,6 +27,7 @@ SRC_URI:append:grinn-genio-360-360p-sbc = " \
     file://grinn-genio-360-360p-sbc.dtsi;subdir=${DT_DIR} \
     file://0001-phy-increase-default-phy-autoneg-timeout.patch \
     file://0002-board-mt8366-evk-report-the-Grinn-board-name.patch \
+    file://0003-board-mt8366-evk-use-the-Grinn-capsule-image-GUIDs.patch \
     file://random_ethaddr.cfg \
 "
 SRC_URI:append:grinn-genio-510-700-sbc = " \

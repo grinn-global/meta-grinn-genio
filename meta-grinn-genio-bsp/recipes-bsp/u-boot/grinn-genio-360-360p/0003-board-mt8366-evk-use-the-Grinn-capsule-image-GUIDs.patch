@@ -1,0 +1,58 @@
+From 79bb1fb7f08bf4b8850b72924f8aaecbe617d563 Mon Sep 17 00:00:00 2001
+From: Michal Mironiski <michal.mironiski@grinn-global.com>
+Date: Mon, 12 Oct 2026 14:05:26 +0000
+Subject: [PATCH] board: mt8366-evk: use the Grinn capsule image GUIDs
+
+Capsule image GUIDs are picked by the root compatible, so GenioSBC-360
+misses both EVK branches and keeps the zero initialiser. Every capsule
+then fails with "FMP driver not found". Add a branch for the Grinn board
+with the GUIDs the BSP stamps into bl2.cap and fip.cap.
+
+Only BL2 and FIP are set because those are the only capsules built.
+---
+ board/mediatek/genio-360-evk/mt8366_evk.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/board/mediatek/genio-360-evk/mt8366_evk.c b/board/mediatek/genio-360-evk/mt8366_evk.c
+index c8d2cf18b8e..9e544b99c36 100644
+--- a/board/mediatek/genio-360-evk/mt8366_evk.c
++++ b/board/mediatek/genio-360-evk/mt8366_evk.c
+@@ -69,6 +69,19 @@ static bool board_is_genio_360_evk_qspi(void)
+ 		of_machine_is_compatible("mediatek,genio-360-evk-qspi");
+ }
+ 
++#define GRINN_GENIO_360_SBC_FIP_IMAGE_GUID \
++	EFI_GUID(0x0fb81cb5, 0x135a, 0x4c4f, 0x83, 0x73, \
++		 0x69, 0x33, 0xc8, 0x3a, 0x71, 0xcb)
++#define GRINN_GENIO_360_SBC_BL2_IMAGE_GUID \
++	EFI_GUID(0xc150712c, 0x1233, 0x45d6, 0xbd, 0xdb, \
++		 0x01, 0xe9, 0xed, 0xe5, 0x87, 0xe1)
++
++static bool board_is_grinn_genio_360_sbc(void)
++{
++	return CONFIG_IS_ENABLED(TARGET_MT8366) &&
++		of_machine_is_compatible("grinn,genio-360-sbc");
++}
++
+ void mediatek_capsule_update_board_setup(void)
+ {
+ 	fw_images[0].image_index = MT8366_FIT_IMAGE;
+@@ -113,6 +126,15 @@ void mediatek_capsule_update_board_setup(void)
+ 		fw_images[2].fw_name = u"GENIO-360-EVK-QSPI-BL2";
+ 		fw_images[3].fw_name = u"GENIO-360-EVK-QSPI-FW";
+ 		fw_images[4].fw_name = u"GENIO-360-EVK-QSPI-ENV";
++	} else if (board_is_grinn_genio_360_sbc()) {
++		efi_guid_t uboot_image_type_guid = GRINN_GENIO_360_SBC_FIP_IMAGE_GUID;
++		efi_guid_t bl2_image_type_guid = GRINN_GENIO_360_SBC_BL2_IMAGE_GUID;
++
++		guidcpy(&fw_images[1].image_type_id, &uboot_image_type_guid);
++		guidcpy(&fw_images[2].image_type_id, &bl2_image_type_guid);
++
++		fw_images[1].fw_name = u"GRINN-GENIO-360-SBC-FIP";
++		fw_images[2].fw_name = u"GRINN-GENIO-360-SBC-BL2";
+ 	}
+ }
+ 
+-- 
+2.39.5
+

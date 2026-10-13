@@ -1,0 +1,99 @@
+From e8743861ae9f785c5b34b8d8c23f4f2a9231e420 Mon Sep 17 00:00:00 2001
+From: Michal Mironiski <michal.mironiski@grinn-global.com>
+Date: Mon, 12 Oct 2026 14:05:26 +0000
+Subject: [PATCH] board: mt8390/8370-evk: use the Grinn capsule image GUIDs
+
+Capsule image GUIDs are picked by the root compatible, so GenioSBC-510 and
+GenioSBC-700 miss both EVK branches and keep the zero initialiser. Every
+capsule then fails with "FMP driver not found". Add a branch for each Grinn
+board with the GUIDs the BSP stamps into bl2.cap and fip.cap.
+
+Only BL2 and FIP are set because those are the only capsules built.
+---
+ board/mediatek/genio-510-evk/mt8370_evk.c | 22 ++++++++++++++++++++++
+ board/mediatek/genio-700-evk/mt8390_evk.c | 22 ++++++++++++++++++++++
+ 2 files changed, 44 insertions(+)
+
+diff --git a/board/mediatek/genio-510-evk/mt8370_evk.c b/board/mediatek/genio-510-evk/mt8370_evk.c
+index 4891581f975..fb6841daa5a 100644
+--- a/board/mediatek/genio-510-evk/mt8370_evk.c
++++ b/board/mediatek/genio-510-evk/mt8370_evk.c
+@@ -64,6 +64,19 @@ static bool board_is_genio_510_evk_qspi(void)
+ 		of_machine_is_compatible("mediatek,genio-510-evk-qspi");
+ }
+ 
++#define GRINN_GENIO_510_SBC_FIP_IMAGE_GUID \
++	EFI_GUID(0x85e51a98, 0x4c96, 0x4b96, 0xbd, 0x18, \
++		 0x27, 0x36, 0x19, 0x58, 0x68, 0x91)
++#define GRINN_GENIO_510_SBC_BL2_IMAGE_GUID \
++	EFI_GUID(0x9d78dc91, 0xdc86, 0x477a, 0x80, 0xe5, \
++		 0x07, 0xfe, 0x69, 0xe8, 0x4e, 0x27)
++
++static bool board_is_grinn_genio_510_sbc(void)
++{
++	return CONFIG_IS_ENABLED(TARGET_MT8370) &&
++		of_machine_is_compatible("grinn,genio-510-sbc");
++}
++
+ int ft_board_setup(void *blob, struct bd_info *bd)
+ {
+        /*
+@@ -117,6 +130,15 @@ void mediatek_capsule_update_board_setup(void)
+ 		fw_images[2].fw_name = u"GENIO-510-EVK-QSPI-BL2";
+ 		fw_images[3].fw_name = u"GENIO-510-EVK-QSPI-FW";
+ 		fw_images[4].fw_name = u"GENIO-510-EVK-QSPI-ENV";
++	} else if (board_is_grinn_genio_510_sbc()) {
++		efi_guid_t uboot_image_type_guid = GRINN_GENIO_510_SBC_FIP_IMAGE_GUID;
++		efi_guid_t bl2_image_type_guid = GRINN_GENIO_510_SBC_BL2_IMAGE_GUID;
++
++		guidcpy(&fw_images[1].image_type_id, &uboot_image_type_guid);
++		guidcpy(&fw_images[2].image_type_id, &bl2_image_type_guid);
++
++		fw_images[1].fw_name = u"GRINN-GENIO-510-SBC-FIP";
++		fw_images[2].fw_name = u"GRINN-GENIO-510-SBC-BL2";
+ 	}
+ }
+ 
+diff --git a/board/mediatek/genio-700-evk/mt8390_evk.c b/board/mediatek/genio-700-evk/mt8390_evk.c
+index 0a6ac2e456c..d5cce971f39 100644
+--- a/board/mediatek/genio-700-evk/mt8390_evk.c
++++ b/board/mediatek/genio-700-evk/mt8390_evk.c
+@@ -69,6 +69,19 @@ static bool board_is_genio_700_evk_qspi(void)
+ 		of_machine_is_compatible("mediatek,genio-700-evk-qspi");
+ }
+ 
++#define GRINN_GENIO_700_SBC_FIP_IMAGE_GUID \
++	EFI_GUID(0xb1566e64, 0x0418, 0x4e5b, 0xa8, 0xb6, \
++		 0xed, 0xf1, 0xe3, 0x6f, 0x42, 0xb2)
++#define GRINN_GENIO_700_SBC_BL2_IMAGE_GUID \
++	EFI_GUID(0xb85b3c89, 0xc237, 0x4f4f, 0x98, 0xca, \
++		 0x14, 0xd5, 0xd5, 0xe2, 0x67, 0x8e)
++
++static bool board_is_grinn_genio_700_sbc(void)
++{
++	return CONFIG_IS_ENABLED(TARGET_MT8188) &&
++		of_machine_is_compatible("grinn,genio-700-sbc");
++}
++
+ int ft_board_setup(void *blob, struct bd_info *bd)
+ {
+        /*
+@@ -122,6 +135,15 @@ void mediatek_capsule_update_board_setup(void)
+ 		fw_images[2].fw_name = u"GENIO-700-EVK-QSPI-BL2";
+ 		fw_images[3].fw_name = u"GENIO-700-EVK-QSPI-FW";
+ 		fw_images[4].fw_name = u"GENIO-700-EVK-QSPI-ENV";
++	} else if (board_is_grinn_genio_700_sbc()) {
++		efi_guid_t uboot_image_type_guid = GRINN_GENIO_700_SBC_FIP_IMAGE_GUID;
++		efi_guid_t bl2_image_type_guid = GRINN_GENIO_700_SBC_BL2_IMAGE_GUID;
++
++		guidcpy(&fw_images[1].image_type_id, &uboot_image_type_guid);
++		guidcpy(&fw_images[2].image_type_id, &bl2_image_type_guid);
++
++		fw_images[1].fw_name = u"GRINN-GENIO-700-SBC-FIP";
++		fw_images[2].fw_name = u"GRINN-GENIO-700-SBC-BL2";
+ 	}
+ }
+ 
+-- 
+2.39.5
+
