@@ -3,6 +3,7 @@ FILESEXTRAPATHS:prepend:grinn-genio-510-700-sbc := "${THISDIR}/grinn-genio-510-7
 
 SRC_URI:append:grinn-genio-360-360p-sbc = " \
         file://display-dp.dts \
+        file://display-waveshare-10inch-dsi0.dts \
 "
 
 SRC_URI:append:grinn-genio-510-700-sbc = " \

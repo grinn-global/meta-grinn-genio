@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Copyright (C) 2026 Grinn sp. z o.o.
+ *
+ * Waveshare 10.1-DSI-TOUCH-A, SKU: 30052.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	fragment@0 {
+		target = <&mipi_tx_config0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target = <&dsi0>;
+		__overlay__ {
+			status = "okay";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			ports {
+				port {
+					dsi0_panel_out: endpoint {
+						remote-endpoint = <&waveshare_panel_in>;
+					};
+				};
+			};
+
+			waveshare_panel: panel@0 {
+				compatible = "waveshare,10.1-dsi-touch-a-4lane";
+				reg = <0>;
+
+				reset-gpios = <&waveshare_panel_mcu 1 GPIO_ACTIVE_HIGH>;
+				iovcc-gpios = <&waveshare_panel_mcu 4 GPIO_ACTIVE_HIGH>;
+				avdd-gpios = <&waveshare_panel_mcu 0 GPIO_ACTIVE_HIGH>;
+				backlight = <&waveshare_panel_mcu>;
+
+				port {
+					waveshare_panel_in: endpoint {
+						remote-endpoint = <&dsi0_panel_out>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&i2c5>;
+		__overlay__ {
+			status = "okay";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			waveshare_panel_mcu: panel-mcu@45 {
+				compatible = "waveshare,touchscreen-panel-regulator";
+				reg = <0x45>;
+
+				gpio-controller;
+				#gpio-cells = <2>;
+				enable-gpios = <&waveshare_panel_mcu 2 GPIO_ACTIVE_HIGH>;
+			};
+
+			waveshare_touchscreen: touchscreen@5d {
+				compatible = "goodix,gt9271";
+				reg = <0x5d>;
+
+				reset-gpios = <&waveshare_panel_mcu 9 GPIO_ACTIVE_HIGH>;
+				touchscreen-size-x = <800>;
+				touchscreen-size-y = <1280>;
+				/* IRQ is unavailable. Use Goodix polling mode. */
+			};
+		};
+	};
+};
