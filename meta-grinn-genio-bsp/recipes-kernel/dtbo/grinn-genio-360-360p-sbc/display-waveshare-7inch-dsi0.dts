@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Copyright (C) 2026 Grinn sp. z o.o.
+ *
+ * Waveshare 7inch DSI LCD, SKU: 19885.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	fragment@0 {
+		target = <&mipi_tx_config0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target = <&dsi0>;
+		__overlay__ {
+			status = "okay";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			ports {
+				port {
+					dsi0_panel_out: endpoint {
+						remote-endpoint = <&waveshare_bridge_in>;
+					};
+				};
+			};
+
+			waveshare_bridge: bridge@0 {
+				compatible = "toshiba,tc358762";
+				reg = <0>;
+
+				vddc-supply = <&waveshare_bridge_power>;
+
+				ports {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					port@0 {
+						reg = <0>;
+
+						waveshare_bridge_in: endpoint {
+							remote-endpoint = <&dsi0_panel_out>;
+						};
+					};
+
+					port@1 {
+						reg = <1>;
+
+						waveshare_bridge_out: endpoint {
+							remote-endpoint = <&waveshare_panel_in>;
+						};
+					};
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&i2c5>;
+		__overlay__ {
+			status = "okay";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* The display does not work reliably at 400 kHz. Use 100 kHz instead. */
+			clock-frequency = <100000>;
+
+			waveshare_panel_mcu: panel-mcu@45 {
+				compatible = "raspberrypi,7inch-touchscreen-panel-regulator";
+				reg = <0x45>;
+
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			waveshare_touchscreen: touchscreen@38 {
+				compatible = "edt,edt-ft5506";
+				reg = <0x38>;
+
+				vcc-supply = <&waveshare_panel_mcu>;
+				reset-gpios = <&waveshare_panel_mcu 1 GPIO_ACTIVE_LOW>;
+
+				touchscreen-size-x = <800>;
+				touchscreen-size-y = <480>;
+				touchscreen-inverted-x;
+				touchscreen-inverted-y;
+
+				/* IRQ is unavailable. Use polling mode. */
+			};
+		};
+	};
+
+	fragment@3 {
+		target-path = "/";
+		__overlay__ {
+			waveshare_bridge_power: regulator-waveshare-bridge {
+				compatible = "regulator-fixed";
+
+				regulator-name = "waveshare-bridge";
+				vin-supply = <&waveshare_panel_mcu>;
+				gpio = <&waveshare_panel_mcu 0 GPIO_ACTIVE_HIGH>;
+				enable-active-high;
+			};
+
+			waveshare_panel: panel {
+				compatible = "waveshare,7inch-dsi-lcd", "panel-dpi";
+
+				power-supply = <&waveshare_panel_mcu>;
+				backlight = <&waveshare_panel_mcu>;
+
+				panel-timing {
+					clock-frequency = <28030000>;
+					hactive = <800>;
+					hfront-porch = <70>;
+					hsync-len = <20>;
+					hback-porch = <26>;
+					vactive = <480>;
+					vfront-porch = <7>;
+					vsync-len = <2>;
+					vback-porch = <21>;
+					hsync-active = <1>;
+					vsync-active = <1>;
+					de-active = <1>;
+				};
+
+				port {
+					waveshare_panel_in: endpoint {
+						remote-endpoint = <&waveshare_bridge_out>;
+					};
+				};
+			};
+		};
+	};
+};

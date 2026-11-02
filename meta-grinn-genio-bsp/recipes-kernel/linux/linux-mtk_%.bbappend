@@ -19,9 +19,12 @@ SRC_URI:append:grinn-genio-360-360p-sbc = " \
     file://0003-drm-panel-add-waveshare-dsi-v2.patch \
     file://0004-regulator-add-waveshare-panel-controller.patch \
     file://0005-input-goodix-add-support-for-polling-mode.patch \
+    file://0006-regulator-rpi-panel-attiny-apply-Raspberry-Pi-downstream-changes.patch \
+    file://0007-Input-edt-ft5x06-apply-Raspberry-Pi-polling-changes.patch \
     file://eth.cfg \
     file://pcie-aspm.cfg \
     file://btf-modules.cfg \
+    file://waveshare-7inch.cfg \
     file://waveshare-10inch.cfg \
 "
 SRC_URI:append:grinn-genio-510-700-sbc = " \
