@@ -4,9 +4,10 @@ header:
 local_conf_header:
   meta-grinn-common-demo: |
     IMAGE_INSTALL:append = " llama-cpp gemma-4-e2b"
+    IMAGE_INSTALL:append:grinn-genio-510-700-sbc = " demo-object-detection"
 
 repos:
   meta-grinn-common-demo:
     url: https://github.com/grinn-global/meta-grinn-common-demo
-    commit: 589dd819beb7b2046d6d5fc4ce0f3ff027d0b283
+    commit: 82eea34878df1ff94a7fba459c1b362b55df5b7e
     branch: scarthgap
