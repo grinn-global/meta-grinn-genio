@@ -1,3 +1,16 @@
+# [3.3.0]
+
+## Added
+- Support for the Waveshare 7" and 10.1" DSI touch displays on `grinn-genio-360-360p-sbc`
+- Permanent Ethernet MAC address storage in the SOM eFuse
+- Interactive build configuration with `kas menu`
+- Object detection demo for `grinn-genio-510-sbc` and `grinn-genio-700-sbc`
+
+## Fixed
+- Capsule firmware update
+- Kernel panic on poweroff and reboot
+- Importing the TensorFlow Lite Python module
+
 # [3.2.0]
 
 ## Added
